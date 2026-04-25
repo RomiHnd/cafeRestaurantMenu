@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>قهوه‌خانه نواری | منوی دیجیتال لاکچری</title>
+
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style lang="scss">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #C9A87C;
+            --gold-dark: #B8905C;
+            --gold-light: #DDC5A2;
+            --cream: #F9F5EB;
+            --dark-bg: #1F1E1C;
+            --charcoal: #2E2C2A;
+            --soft-beige: #F2EFE6;
+            --glass-border: rgba(201, 168, 124, 0.25);
+            --radius-card: 24px;
+            --transition-smooth: 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            --shadow-sm: 0 12px 28px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 25px 40px -14px rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Vazir', 'IRANSans', system-ui, sans-serif;
+            background-color: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        .menu-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .hero {
+            position: relative;
+            height: 65vh;
+            min-height: 480px;
+            border-radius: 0 0 48px 48px;
+            margin-bottom: 2.5rem;
+            overflow: hidden;
+            background-image: url('https://picsum.photos/id/39/1600/900');
+            background-size: cover;
+            background-position: 50% 35%;
+            box-shadow: var(--shadow-sm);
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(31,30,28,0.7) 0%, rgba(31,30,28,0.3) 60%, rgba(0,0,0,0.1) 100%);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            font-weight: 500;
+            background: linear-gradient(135deg, #FFFFFF, var(--gold-light));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .hero-tagline {
+            font-size: clamp(1rem, 3vw, 1.4rem);
+            color: rgba(255,255,240,0.92);
+            font-weight: 300;
+        }
+
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+            background: rgba(249, 245, 235, 0.92);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.2rem;
+        }
+        
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+            max-width: 450px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold);
+            font-size: 1.1rem;
+            z-index: 2;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .search-clear {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+            font-size: 0.9rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            background: rgba(0,0,0,0.05);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .search-clear:hover {
+            background: rgba(201,168,124,0.2);
+            color: var(--gold-dark);
+            transform: translateY(-50%) scale(1.1);
+        }
+        .search-clear.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .premium-search {
+            width: 100%;
+            padding: 14px 48px 14px 48px;
+            border-radius: 60px;
+            border: 1.5px solid rgba(201, 168, 124, 0.3);
+            background: rgba(255, 255, 248, 0.9);
+            font-family: 'Vazir', monospace;
+            font-size: 0.95rem;
+            font-weight: 400;
+            color: var(--charcoal);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            outline: none;
+            backdrop-filter: blur(4px);
+            letter-spacing: -0.2px;
+        }
+        
+        .premium-search::placeholder {
+            color: #b8b5aa;
+            font-weight: 300;
+            font-size: 0.85rem;
+            transition: opacity 0.2s;
+        }
+        
+        .premium-search:hover {
+            border-color: var(--gold-light);
+            background: rgba(255, 255, 248, 1);
+            box-shadow: 0 4px 14px rgba(201, 168, 124, 0.1);
+        }
+        
+        .premium-search:focus {
+            border-color: var(--gold);
+            background: white;
+            box-shadow: 0 8px 24px rgba(201, 168, 124, 0.15), 0 0 0 4px rgba(201, 168, 124, 0.08);
+            padding: 14px 48px 14px 48px;
+        }
+        
+        .premium-search:focus + .search-icon {
+            color: var(--gold-dark);
+            transform: translateY(-50%) scale(1.05);
+        }
+        
+        .search-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            right: 20px;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+        
+        .search-wrapper:focus-within::after {
+            width: calc(100% - 40px);
+        }
+        
+        .reset-btn {
+            background: transparent;
+            border: 1.5px solid var(--gold);
+            padding: 10px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: var(--gold);
+            transition: all 0.25s ease;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(4px);
+            white-space: nowrap;
+        }
+        
+        .reset-btn:hover {
+            background: var(--gold);
+            color: var(--dark-bg);
+            border-color: var(--gold);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(201,168,124,0.3);
+        }
+        
+        .reset-btn:active {
+            transform: translateY(0);
+        }
+        
+        .stats {
+            font-size: 0.8rem;
+            background: rgba(201, 168, 124, 0.12);
+            padding: 8px 20px;
+            border-radius: 60px;
+            white-space: nowrap;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(201,168,124,0.2);
+            letter-spacing: -0.2px;
+        }
+        
+        .stats i {
+            color: var(--gold);
+            margin-left: 6px;
+        }
+
+        .main-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(201,168,124,0.2);
+            padding-bottom: 0.5rem;
+        }
+        .main-tab {
+            background: none;
+            border: none;
+            padding: 0.6rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #6b6a66;
+            cursor: pointer;
+            transition: 0.2s;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .main-tab.active-main {
+            background: rgba(201,168,124,0.1);
+            color: var(--gold);
+            position: relative;
+        }
+        .main-tab.active-main::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            right: 20%;
+            width: 60%;
+            height: 3px;
+            background: var(--gold);
+            border-radius: 4px;
+        }
+
+        .subcategories-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin-bottom: 2.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(201,168,124,0.2);
+        }
+        .subcat-tab {
+            background: none;
+            border: none;
+            padding: 6px 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #5e5d58;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .subcat-tab.active-sub {
+            background: var(--gold);
+            color: #1F1E1C;
+            box-shadow: 0 4px 10px rgba(201,168,124,0.3);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.8rem;
+            margin: 2rem 0 3rem;
+        }
+        .product-card {
+            background: white;
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: row-reverse;
+            align-items: stretch;
+            min-height: 190px;
+        }
+        .product-card:hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+        .card-img {
+            flex: 0 0 40%;
+            position: relative;
+            overflow: hidden;
+            background: #e8e0d3;
+            border-radius: 0 var(--radius-card) var(--radius-card) 0;
+        }
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .product-card:hover .card-img img {
+            transform: scale(1.05);
+        }
+        .special-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--gold);
+            color: #1e1e1c;
+            font-size: 0.65rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 40px;
+            z-index: 2;
+        }
+        .card-content {
+            flex: 1;
+            padding: 1rem 1rem 1rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+        .product-desc {
+            font-size: 0.72rem;
+            color: #6f6e6a;
+            margin-bottom: 0.75rem;
+        }
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .price {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+        .price small {
+            font-size: 0.65rem;
+        }
+        .order-btn {
+            background: transparent;
+            border: 1.5px solid var(--gold);
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            color: var(--gold);
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .order-btn:hover {
+            background: var(--gold);
+            color: #1F1E1C;
+        }
+
+        .skeleton-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 1.8rem;
+        }
+        .skeleton-card {
+            background: #e9e4d9;
+            border-radius: 20px;
+            height: 200px;
+            animation: pulse 0.9s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 0.9; } 100% { opacity: 0.6; } }
+        
+        .list-enter-active, .list-leave-active { transition: all 0.3s ease; }
+        .list-enter-from { opacity: 0; transform: translateY(12px); }
+        .list-leave-to { opacity: 0; transform: translateY(-8px); }
+        
+        .scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            background: var(--gold);
+            width: 46px;
+            height: 46px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border: none;
+            font-size: 1.3rem;
+            color: #1F1E1C;
+        }
+        .scroll-top.visible { opacity: 1; visibility: visible; }
+        
+        @media (max-width: 1024px) {
+            .products-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 720px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .header-inner { flex-direction: column; align-items: stretch; }
+            .search-wrapper { max-width: 100%; }
+            .reset-btn { justify-content: center; }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid rgba(201,168,124,0.2);
+            margin-top: 2rem;
+            color: #a5a29b;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="hero">
+            <div class="hero-overlay">
+                <div class="hero-content">
+                    <h1>قهوه‌خانه نواری</h1>
+                    <div class="hero-tagline">تجربه‌ای از طعم، هنر و معماری آرامش</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sticky-header">
+            <div class="menu-container">
+                <div class="header-inner">
+                    <!-- PREMIUM SEARCH COMPONENT -->
+                    <div class="search-wrapper">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" 
+                               class="premium-search" 
+                               placeholder="جستجوی محصولات ..." 
+                               v-model="searchQuery" 
+                               @input="triggerSearchDebounce"
+                               ref="searchInput">
+                        <div class="search-clear" :class="{ visible: searchQuery.length > 0 }" @click="clearSearch">
+                            <i class="fas fa-times"></i>
+                        </div>
+                    </div>
+                    
+                    <button class="reset-btn" @click="resetAllFilters">
+                        <i class="fas fa-undo-alt"></i> نمایش همه
+                    </button>
+                    <div class="stats">
+                        <i class="far fa-eye"></i> {{ filteredProducts.length }} از {{ products.length }} محصول
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-container">
+            <div class="main-tabs">
+                <button class="main-tab" :class="{ 'active-main': mainCategory === 'cafe' }" @click="setMainCategory('cafe')">
+                    <i class="fas fa-mug-hot"></i> کافه
+                </button>
+                <button class="main-tab" :class="{ 'active-main': mainCategory === 'restaurant' }" @click="setMainCategory('restaurant')">
+                    <i class="fas fa-utensils"></i> رستوران
+                </button>
+            </div>
+
+            <div class="subcategories-row" v-if="currentSubcategories.length">
+                <button v-for="sub in currentSubcategories" :key="sub.slug" class="subcat-tab" 
+                        :class="{ 'active-sub': activeSubCategory === sub.slug }" 
+                        @click="setSubCategory(sub.slug)">
+                    <i :class="sub.icon"></i> {{ sub.name }}
+                </button>
+            </div>
+
+            <transition-group name="list" tag="div" class="products-grid" v-if="!isLoading">
+                <div v-for="product in filteredProducts" :key="product.id" class="product-card">
+                    <div class="card-img">
+                        <img :src="product.image_url" :alt="product.name_fa">
+                        <div class="special-badge" v-if="product.isSpecial"><i class="fas fa-gem"></i> ویژه</div>
+                        <div class="special-badge" style="background:#b48c5e; color:white; left:auto; right:12px;" v-if="product.isPopular"><i class="fas fa-chart-line"></i> پرفروش</div>
+                    </div>
+                    <div class="card-content">
+                        <div>
+                            <h3 class="product-title">{{ product.name_fa }}</h3>
+                            <p class="product-desc">{{ product.description_fa }}</p>
+                        </div>
+                        <div class="price-row">
+                            <div class="price">{{ formatPrice(product.price) }} <small>تومان</small></div>
+                            <button class="order-btn" @click="simulateOrder(product)"><i class="fas fa-bag-shopping"></i> سفارش</button>
+                        </div>
+                    </div>
+                </div>
+            </transition-group>
+            <div v-else class="skeleton-grid">
+                <div v-for="n in 6" :key="n" class="skeleton-card"></div>
+            </div>
+            <div v-if="!isLoading && filteredProducts.length === 0" style="text-align:center; padding:3rem;">
+                <i class="fas fa-search" style="font-size:2rem; color:var(--gold); opacity:0.5"></i>
+                <p style="margin-top:1rem; color:#9b8e7a;">محصولی یافت نشد ...</p>
+            </div>
+        </div>
+        
+        <footer><i class="fas fa-mug-hot"></i> Nordic-Japanese Fusion | طراحی لاکچری</footer>
+        <button class="scroll-top" :class="{ visible: showScrollBtn }" @click="scrollToTop"><i class="fas fa-arrow-up"></i></button>
+    </div>
+
+    <script>
+        const { createApp, ref, computed, onMounted, onUnmounted, watch } = Vue;
+
+        // Product Data
+        const productsData = [
+            { id: 1, name_fa: "اسپرسو دابل", description_fa: "اسپرسو قوی با رایحه شکلات", price: 85000, category_slug: "قهوه-تخصصی", mainGroup: "cafe", image_url: "https://picsum.photos/id/225/400/300", isSpecial: true, isPopular: true },
+            { id: 2, name_fa: "لاته ماکیاتو", description_fa: "لاته مخملی با شیر بخار", price: 120000, category_slug: "قهوه-تخصصی", mainGroup: "cafe", image_url: "https://picsum.photos/id/144/400/300", isSpecial: false, isPopular: true },
+            { id: 3, name_fa: "چای دودی ارل گری", description_fa: "چای سیاه با طعم دودی", price: 75000, category_slug: "چای-دمنوش", mainGroup: "cafe", image_url: "https://picsum.photos/id/100/400/300", isSpecial: false, isPopular: false },
+            { id: 4, name_fa: "دمنوش بابونه", description_fa: "آرامش‌بخش ارگانیک", price: 68000, category_slug: "چای-دمنوش", mainGroup: "cafe", image_url: "https://picsum.photos/id/88/400/300", isSpecial: true, isPopular: false },
+            { id: 5, name_fa: "لیموناد زنجبیلی", description_fa: "نوشیدنی سرد طبیعی", price: 95000, category_slug: "نوشیدنی-سرد", mainGroup: "cafe", image_url: "https://picsum.photos/id/26/400/300", isSpecial: false, isPopular: true },
+            { id: 6, name_fa: "اسموتی توت و موز", description_fa: "کرمی با عسل طبیعی", price: 125000, category_slug: "اسموتی", mainGroup: "cafe", image_url: "https://picsum.photos/id/108/400/300", isSpecial: false, isPopular: false },
+            { id: 7, name_fa: "کیک شکلاتی فاج", description_fa: "سه لایه با گاناش طلایی", price: 155000, category_slug: "دسر-شیرینی", mainGroup: "cafe", image_url: "https://picsum.photos/id/106/400/300", isSpecial: true, isPopular: true },
+            { id: 8, name_fa: "برگر لوسی", description_fa: "گوشت آنگوس و پنیر چدار", price: 235000, category_slug: "برگر-ساندویچ", mainGroup: "restaurant", image_url: "https://picsum.photos/id/151/400/300", isSpecial: false, isPopular: true },
+            { id: 9, name_fa: "سالاد سزار", description_fa: "مرغ کبابی و پارمزان", price: 165000, category_slug: "سالاد-سوپ", mainGroup: "restaurant", image_url: "https://picsum.photos/id/127/400/300", isSpecial: false, isPopular: false },
+            { id: 10, name_fa: "ریزوتو زعفرانی", description_fa: "میگو و زعفران", price: 295000, category_slug: "غذای-اصلی", mainGroup: "restaurant", image_url: "https://picsum.photos/id/127/400/301", isSpecial: true, isPopular: true },
+            { id: 11, name_fa: "پاستا آل فردو", description_fa: "سس خامه و پارمزان", price: 210000, category_slug: "پاستا", mainGroup: "restaurant", image_url: "https://picsum.photos/id/165/400/300", isSpecial: false, isPopular: false },
+        ];
+
+        const cafeSubs = [
+            { slug: "قهوه-تخصصی", name: "قهوه تخصصی", icon: "fas fa-mug-hot" },
+            { slug: "چای-دمنوش", name: "چای و دمنوش", icon: "fas fa-leaf" },
+            { slug: "نوشیدنی-سرد", name: "نوشیدنی سرد", icon: "fas fa-cocktail" },
+            { slug: "اسموتی", name: "اسموتی", icon: "fas fa-blender" },
+            { slug: "دسر-شیرینی", name: "دسر و شیرینی", icon: "fas fa-cake-candles" }
+        ];
+        const restaurantSubs = [
+            { slug: "پیش-غذا", name: "پیش‌غذا", icon: "fas fa-utensils" },
+            { slug: "سالاد-سوپ", name: "سالاد و سوپ", icon: "fas fa-bowl-food" },
+            { slug: "برگر-ساندویچ", name: "برگر و ساندویچ", icon: "fas fa-burger" },
+            { slug: "غذای-اصلی", name: "غذای اصلی", icon: "fas fa-egg" },
+            { slug: "پاستا", name: "پاستا", icon: "fas fa-italian" }
+        ];
+
+        createApp({
+            setup() {
+                const products = ref([...productsData]);
+                const mainCategory = ref("cafe");
+                const activeSubCategory = ref("قهوه-تخصصی");
+                const searchQuery = ref("");
+                const isLoading = ref(false);
+                const showScrollBtn = ref(false);
+                let debTimer = null;
+
+                const currentSubcategories = computed(() => mainCategory.value === "cafe" ? cafeSubs : restaurantSubs);
+
+                const setMainCategory = (cat) => {
+                    mainCategory.value = cat;
+                    const subs = cat === "cafe" ? cafeSubs : restaurantSubs;
+                    activeSubCategory.value = subs[0]?.slug || "";
+                };
+
+                const setSubCategory = (slug) => { activeSubCategory.value = slug; };
+
+                const filteredProducts = computed(() => {
+                    let filtered = products.value.filter(p => p.mainGroup === mainCategory.value);
+                    if (activeSubCategory.value) {
+                        filtered = filtered.filter(p => p.category_slug === activeSubCategory.value);
+                    }
+                    if (searchQuery.value.trim()) {
+                        const q = searchQuery.value.trim().toLowerCase();
+                        filtered = filtered.filter(p => p.name_fa.toLowerCase().includes(q));
+                    }
+                    return filtered;
+                });
+
+                const clearSearch = () => {
+                    searchQuery.value = "";
+                    isLoading.value = false;
+                };
+
+                const resetAllFilters = () => {
+                    searchQuery.value = "";
+                    setMainCategory("cafe");
+                };
+
+                const triggerSearchDebounce = () => {
+                    isLoading.value = true;
+                    if (debTimer) clearTimeout(debTimer);
+                    debTimer = setTimeout(() => { isLoading.value = false; }, 280);
+                };
+
+                const formatPrice = (price) => new Intl.NumberFormat('fa-IR').format(price);
+                const simulateOrder = (p) => alert(`"${p.name_fa}" به سبد خرید اضافه شد`);
+                const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+                const handleScroll = () => { showScrollBtn.value = window.scrollY > 400; };
+
+                onMounted(() => {
+                    window.addEventListener("scroll", handleScroll);
+                    setMainCategory("cafe");
+                });
+                onUnmounted(() => {
+                    window.removeEventListener("scroll", handleScroll);
+                    if (debTimer) clearTimeout(debTimer);
+                });
+
+                watch([mainCategory, activeSubCategory], () => {
+                    isLoading.value = true;
+                    setTimeout(() => { isLoading.value = false; }, 200);
+                });
+
+                return {
+                    products, mainCategory, activeSubCategory, searchQuery, isLoading, showScrollBtn,
+                    currentSubcategories, filteredProducts, setMainCategory, setSubCategory,
+                    resetAllFilters, clearSearch, triggerSearchDebounce, formatPrice, simulateOrder, scrollToTop
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

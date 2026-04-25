@@ -1,0 +1,16 @@
+const productsData = [
+    // محصولات موجود...
+    
+    // محصول جدید خود را اینجا اضافه کنید:
+    { 
+        id: 12,  // شماره یکتا (حتماً جدید باشد)
+        name_fa: "نام محصول به فارسی", 
+        description_fa: "توضیحات محصول - مواد اولیه و ترکیبات", 
+        price: 125000,  // قیمت به تومان
+        category_slug: "غذای-اصلی",  // از لیست زیرمجموعه‌ها انتخاب کنید
+        mainGroup: "restaurant",  // "cafe" یا "restaurant"
+        image_url: "https://picsum.photos/id/165/400/300",  // آدرس تصویر
+        isSpecial: true,  // true یا false (ویژه بودن)
+        isPopular: false  // true یا false (پرفروش بودن)
+    },
+];
